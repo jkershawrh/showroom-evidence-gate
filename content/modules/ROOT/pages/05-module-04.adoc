@@ -50,7 +50,7 @@ The claim binds evidence to `eval-harness-v1`. Submit from an impostor:
 
 [source,bash,role="execute",subs="attributes+"]
 ----
-curl -s -w '\nHTTP %{http_code}\n' \
+curl -s -w '\nHTTP %\{http_code\}\n' \
   http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
   -H 'Content-Type: application/json' \
   -d '{"claim_id":"accuracy-at-least-90","value":95,"producer":"eval-harness-v2","source_hash":"run-46-commit-abc123"}'
@@ -67,7 +67,7 @@ binding: its source hash was shorter than 8 characters. Try it:
 
 [source,bash,role="execute",subs="attributes+"]
 ----
-curl -s -w '\nHTTP %{http_code}\n' \
+curl -s -w '\nHTTP %\{http_code\}\n' \
   http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
   -H 'Content-Type: application/json' \
   -d '{"claim_id":"accuracy-at-least-90","value":95,"producer":"eval-harness-v1","source_hash":"run-47"}'

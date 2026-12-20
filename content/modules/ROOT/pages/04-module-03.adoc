@@ -11,7 +11,7 @@ came in at 71 and someone would like the bar to be 70 now:
 
 [source,bash,role="execute",subs="attributes+"]
 ----
-curl -s -w '\nHTTP %{http_code}\n' \
+curl -s -w '\nHTTP %\{http_code\}\n' \
   http://evidence-gate.{project_name}.svc:8080/api/v1/register \
   -H 'Content-Type: application/json' \
   -d '{"claim_id":"accuracy-at-least-90","threshold":70,"direction":"at_least","producer":"eval-harness-v1"}'
