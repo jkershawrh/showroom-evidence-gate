@@ -1,0 +1,78 @@
+= Module 1: Deploy the gate
+
+In this module you deploy the evidence gate with its policy preregistered
+at startup. The gate container and the Helm chart come from the quickstart;
+the claims and their bars arrive as config, before any measurement exists.
+
+== Step 1: Create the project
+
+[source,bash,role="execute",subs="attributes+"]
+----
+oc new-project {project_name}
+----
+
+== Step 2: Build and push the image
+
+[source,bash,role="execute",subs="attributes+"]
+----
+git clone https://github.com/rh-ai-quickstart/evidence-gate.git /tmp/evidence-gate
+cd /tmp/evidence-gate
+podman build -t evidence-gate:1.0.0 .
+podman tag evidence-gate:1.0.0 image-registry.openshift-image-registry.svc:5000/{project_name}/evidence-gate:1.0.0
+podman push image-registry.openshift-image-registry.svc:5000/{project_name}/evidence-gate:1.0.0
+----
+
+== Step 3: Deploy with Helm
+
+The chart ships the policy inlined: two claims preregistered from the
+quickstart's `policy.yaml` — `latency-p95-under-500ms` (at most 500 ms,
+producer `benchmark-harness-v1`) and `accuracy-at-least-90` (at least 90,
+producer `eval-harness-v1`).
+
+[source,bash,role="execute",subs="attributes+"]
+----
+helm upgrade --install evidence-gate ./chart \
+  --set image.repository=image-registry.openshift-image-registry.svc:5000/{project_name}/evidence-gate \
+  -f showroom-values.yaml
+----
+
+Wait for the rollout:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+oc rollout status deploy/evidence-gate
+----
+
+[NOTE]
+====
+The deployment sets the environment contract: `EVIDENCE_LISTEN`
+(listen address) and `EVIDENCE_CONFIG` (the policy YAML). Everything
+else — journal path, thresholds — comes from that config, and the claims
+are registered the moment the process starts, *before* any measurement
+can arrive.
+====
+
+== Step 4: Verify the gate is alive
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/healthz | jq .
+----
+
+`status: ok` means the process loaded its policy and is serving. Now
+confirm the claims were preregistered at startup:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/claims | jq .
+----
+
+Both claims appear as `PREREGISTERED`, each carrying its threshold,
+direction, and producer. The bars existed before you sent anything.
+
+== Key takeaway
+
+*The gate is preregistration-as-a-deployment.* One ConfigMap carries the
+claims and their acceptance criteria; the image is policy-neutral. The
+moment the process starts, the bars are fixed — and everything you do in
+the next modules is judged against them.

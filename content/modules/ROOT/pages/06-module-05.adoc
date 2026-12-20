@@ -1,0 +1,64 @@
+= Module 5: The journal and the limits
+
+In this module you read the journal — every decision recorded with the
+bar that was applied — and then face what the gate honestly cannot do.
+
+== Step 1: Read the journal
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/journal | jq .
+----
+
+Every decision you made across this lab is there: the rejections
+(`404`), the immutability refusal (`409`), the confirmations and the
+falsification, and both quarantines. Each entry carries the threshold
+that was applied — so an auditor can reconstruct any decision without
+trusting the live state.
+
+If `EVIDENCE_JOURNAL` is set, the gate also appends each decision to a
+JSONL file; live state is a cache, the journal is the record.
+
+[NOTE]
+====
+The journal is what makes the other four rules reviewable.
+Preregistration, immutability, sticky falsification, and quarantine all
+*produce decisions* — the journal is where those decisions are kept,
+each with its bar attached.
+====
+
+== Step 2: State the unverified limit — fabrication
+
+Try one more thing: submit a measurement that quotes the *right*
+producer and a long-enough hash, but whose value you simply made up:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"latency-p95-under-500ms","value":311,"producer":"benchmark-harness-v1","source_hash":"run-99-commit-fabricated"}' | jq .
+----
+
+The gate confirms it. The gate cannot tell a real measurement from a
+fabricated one that quotes the right producer and a long-enough hash —
+source binding raises the cost of fabrication, nothing more. Defeating
+fabrication needs cryptographic provenance, which is the territory of
+the https://github.com/jkershawrh/are-immutable-ledger[are-immutable-ledger]
+project — a different component, deliberately not pretended here.
+
+== Step 3: Pair with agent-authority
+
+A FALSIFIED claim should feed a *revocation*, not a retry loop. The gate
+pairs with the
+https://github.com/jkershawrh/agent-authority-quickstart[agent-authority
+quickstart]: when an agent's claim is falsified, the authority layer
+revokes the capability that depended on it. Re-rolling is the failure
+mode; revocation is the discipline.
+
+== Key takeaway
+
+*The journal is the record, and the limits are stated, not hidden.*
+Every decision is journaled with its bar; what the gate cannot do —
+resist fabrication beyond source binding, or choose the right threshold
+in the first place — is written down, with the component that would own
+the problem named.

@@ -1,0 +1,54 @@
+= Module 2: No measurement without preregistration
+
+In this module you try to submit a measurement against a claim that was
+never registered — and watch the gate refuse it outright.
+
+== Step 1: POST a measurement against an unregistered claim
+
+The gate's policy preregistered `accuracy-at-least-90` and
+`latency-p95-under-500ms`. Suppose your harness instead reports against a
+claim nobody ever registered — `customer-satisfaction`, say:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s -w '\nHTTP %{http_code}\n' \
+  http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"customer-satisfaction","value":97,"producer":"eval-harness-v1","source_hash":"run-42-commit-abc123"}'
+----
+
+The gate answers `404 rejected`. No confirm, no falsify — the measurement
+is simply not admitted, because a claim with no registered criteria has no
+evidence path at all.
+
+== Step 2: Register the claim, then measure
+
+Preregister it properly first — claim, threshold, direction, producer:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/register \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"customer-satisfaction","threshold":80,"direction":"at_least","producer":"eval-harness-v1"}' | jq .
+----
+
+Now the same measurement has a path:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"customer-satisfaction","value":97,"producer":"eval-harness-v1","source_hash":"run-42-commit-abc123"}' | jq .
+----
+
+This time the submission is judged — `confirmed`, with the
+`registered_threshold` echoed back. The order of operations is the whole
+point: the claim and its bar existed *before* the number arrived, so the
+number can be evidence rather than marketing.
+
+== Key takeaway
+
+*No registration, no evidence path.* The gate does not judge measurements
+against claims it has never seen — it refuses them. Preregistration is
+what turns a number into admissible evidence, and the refusal is the
+first rule the live validation exercised.

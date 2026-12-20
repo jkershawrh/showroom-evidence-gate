@@ -1,0 +1,23 @@
+---
+site:
+  title: "Prove It Before You Claim It"
+  url: https://github.com/rh-ai-quickstart/showroom-evidence-gate
+  start_page: modules::index.adoc
+
+content:
+  sources:
+    - url: .
+      start_path: content
+
+ui:
+  bundle:
+    url: https://github.com/rhpds/rhdp_showroom_theme/releases/download/latest/ui-bundle.zip
+    snapshot: true
+  supplemental_files:
+    - path: ./content/supplemental-ui
+
+runtime:
+  fetch: true
+
+output:
+  dir: ./www

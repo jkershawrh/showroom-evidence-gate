@@ -1,0 +1,85 @@
+= Module 4: Sticky falsification and quarantine
+
+In this module you make a claim fail, then try to re-roll it away — and
+the gate refuses. Then you impersonate the wrong producer and submit an
+inadequate source binding, and the gate quarantines both.
+
+== Step 1: Falsify the claim
+
+Send a failing measurement — 61 against the registered bar of at least
+90:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"accuracy-at-least-90","value":61,"producer":"eval-harness-v1","source_hash":"run-43-commit-abc123"}' | jq .
+----
+
+The verdict is `falsified`, and the claim's state flips to `FALSIFIED`.
+
+== Step 2: Try to re-roll it away
+
+Run the eval again — twice, with passing values:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"accuracy-at-least-90","value":93,"producer":"eval-harness-v1","source_hash":"run-44-commit-abc123"}' | jq .
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"accuracy-at-least-90","value":99,"producer":"eval-harness-v1","source_hash":"run-45-commit-abc123"}' | jq .
+----
+
+Check the claim:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s http://evidence-gate.{project_name}.svc:8080/api/v1/claims/accuracy-at-least-90 | jq .
+----
+
+Both passes are counted (`confirmed: 2`), but the state *stays
+FALSIFIED*. Re-rolls do not erase. That is the point: re-rolling until a
+pass appears is exactly the failure mode this gate exists to prevent, so
+a falsified claim stays falsified no matter how many green runs follow.
+
+== Step 3: Quarantine — the wrong producer
+
+The claim binds evidence to `eval-harness-v1`. Submit from an impostor:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s -w '\nHTTP %{http_code}\n' \
+  http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"accuracy-at-least-90","value":95,"producer":"eval-harness-v2","source_hash":"run-46-commit-abc123"}'
+----
+
+`403 quarantined` — counted as neither confirm nor falsify, but visible
+in the journal.
+
+== Step 4: Quarantine — the too-short source hash
+
+In the quickstart's own live validation on 2026-12-19, the harness
+submitting the measurements was itself refused for an inadequate
+binding: its source hash was shorter than 8 characters. Try it:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+curl -s -w '\nHTTP %{http_code}\n' \
+  http://evidence-gate.{project_name}.svc:8080/api/v1/measurements \
+  -H 'Content-Type: application/json' \
+  -d '{"claim_id":"accuracy-at-least-90","value":95,"producer":"eval-harness-v1","source_hash":"run-47"}'
+----
+
+`403 quarantined` again — the rule bites in practice, even against the
+very harness running the test. A source binding too weak to identify a
+run is treated like a wrong producer: isolated, never counted.
+
+== Key takeaway
+
+*Falsification is sticky and evidence is bound to its producer.* A
+failure cannot be re-rolled away, and measurements from the wrong
+producer — or with too weak a source hash — are quarantined in the open
+rather than silently counted.

@@ -1,0 +1,51 @@
+# Benchmark config for evidence-gate showroom
+# Run with: MAAS_API_KEY=sk-xxx /private/var/folders/qh/kgyp2lln3nb8t1rt2yc1rr4w0000gn/T/opencode/q2s/scripts/benchmark-quickstart.sh /private/var/folders/qh/kgyp2lln3nb8t1rt2yc1rr4w0000gn/T/opencode/showroom-evidence-gate
+
+quickstart: evidence-gate
+use_case: "Preregistered acceptance criteria for quantitative claims, with sticky falsification and producer-bound quarantine"
+max_tokens: 256
+
+system_prompt: >
+  You are an evidence-discipline tutor. Explain preregistration, criteria
+  immutability, sticky falsification, and producer-bound quarantine for
+  automated quantitative claims. Be concise and concrete.
+
+models:
+  - id: granite-2b-cpu
+    endpoint: https://granite-2b-cpu-external-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+  - id: phi3-mini-cpu
+    endpoint: https://phi3-mini-cpu-external-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+  - id: qwen3-14b
+    endpoint: https://qwen3-14b-direct-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+
+test_prompts:
+  - label: basic-quality
+    prompt: "Why must acceptance criteria be preregistered before a measurement is taken?"
+    expected_keywords: [preregister, criteria, before, evidence, goalpost]
+
+  - label: accuracy-check
+    prompt: "A claim registered with threshold 90 receives a measurement of 61, then later ones of 93 and 99. What is the claim's final state and why?"
+    expected_answer: "FALSIFIED — falsification is sticky; later passes are counted but never erase it"
+    expected_keywords: [FALSIFIED, sticky, never, erase]
+max_tokens: 256
+
+system_prompt: >
+  [TODO: system prompt matching the quickstart's persona]
+
+models:
+  - id: granite-2b-cpu
+    endpoint: https://granite-2b-cpu-external-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+  - id: phi3-mini-cpu
+    endpoint: https://phi3-mini-cpu-external-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+  - id: qwen3-14b
+    endpoint: https://qwen3-14b-direct-llm-hosting.apps.ocp-rac-maas.rs-dfw3.infra.demo.redhat.com/v1
+
+test_prompts:
+  - label: basic-quality
+    prompt: "[TODO: a representative prompt for this quickstart]"
+    expected_keywords: [TODO, add, keywords]
+
+  - label: accuracy-check
+    prompt: "[TODO: a factual question with a known correct answer]"
+    expected_answer: "[TODO: the correct answer]"
+    expected_keywords: [TODO]

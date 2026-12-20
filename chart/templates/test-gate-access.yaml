@@ -1,0 +1,24 @@
+{{- if .Values.testGateAccess.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "{{ .Release.Name }}-gate-access-test"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: probe
+          image: curlimages/curl:8.11.0
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              GATE=http://evidence-gate:{{ .Values.service.port }}
+              curl -s --fail-with-body "$GATE/healthz"
+              curl -s --fail-with-body "$GATE/api/v1/claims"
+              echo "gate OK"
+{{- end }}

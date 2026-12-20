@@ -1,0 +1,62 @@
+= Conclusion
+
+You deployed and exercised the evidence gate. What you proved:
+
+. *No registration, no evidence path.* A measurement against an
+  unregistered claim got `404 rejected` — the gate refused to judge what
+  had no bar.
+. *The bar is immutable.* Re-registering with a looser threshold got
+  `409`, and every passing decision echoed `registered_threshold: 90` —
+  the preregistered bar, not a retrofitted one.
+. *Falsification is sticky.* A failing measurement (61 against ≥90)
+  flipped the claim to FALSIFIED, and later passes were counted
+  (`confirmed: 2`) without ever erasing it.
+. *Evidence is bound to its producer.* The wrong producer — and a source
+  hash shorter than 8 characters, the very refusal the live validation
+  hit with its own harness — got `403 quarantined`.
+. *The journal is the record.* Every decision, including every rejection,
+  was journaled with the threshold that was applied.
+
+== What this does not claim
+
+* The gate cannot tell a real measurement from a fabricated one that
+  quotes the right producer and a long-enough hash. Source binding raises
+  the cost of fabrication; defeating it needs cryptographic provenance
+  (https://github.com/jkershawrh/are-immutable-ledger[are-immutable-ledger])
+  — a different component, deliberately not pretended here.
+* The thresholds are yours. The gate enforces that the bar exists before
+  the measurement and never moves; it cannot tell whether 90% is the
+  right bar. That judgment is the human's, and preregistration is what
+  makes it reviewable.
+* Not a database: process-local state, journal file optional, no
+  multi-replica consensus.
+* Overhead of the gate itself was not measured in the live validation.
+
+== Where the evidence lives
+
+* https://github.com/jkershawrh/evidence-gate-quickstart[The quickstart] —
+  source, tests, validation matrix, and claim registry (the repo is
+  graded by the same discipline it teaches).
+* The live 2026-12-19 discipline validation — startup preregistration,
+  404, 409, threshold echo, both quarantine variants, sticky
+  falsification, journaled bars — is in its `docs/evidence/` directory.
+
+== Next steps
+
+* Preregister claims for your own systems and point your harnesses at
+  the gate's `/api/v1/measurements` endpoint.
+* Pair it with
+  https://github.com/jkershawrh/agent-authority-quickstart[agent-authority]:
+  a FALSIFIED claim should feed a revocation, not a retry loop.
+* When source binding stops being enough, reach for
+  https://github.com/jkershawrh/are-immutable-ledger[are-immutable-ledger]
+  for cryptographic provenance.
+
+== Cleanup
+
+To remove the lab resources:
+
+[source,bash,role="execute",subs="attributes+"]
+----
+oc delete project {project_name}
+----

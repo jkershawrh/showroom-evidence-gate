@@ -1,0 +1,12 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: evidence-gate
+spec:
+  to:
+    kind: Service
+    name: evidence-gate
+  port:
+    targetPort: http
+  tls:
+    termination: edge

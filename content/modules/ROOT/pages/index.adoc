@@ -1,0 +1,78 @@
+= Prove It Before You Claim It
+
+Welcome to the evidence gate hands-on lab.
+
+Every automated decision that quotes a number — accuracy, latency, cost,
+safety — has the same failure mode: the proof gets assembled *after* the
+decision, when it's marketing. This lab deploys an **evidence gate** that
+enforces the order of operations: the claim and its acceptance criteria
+exist *before* any measurement, and a failed measurement falsifies the
+claim — stickily.
+
+== What you will learn
+
+In this lab you will:
+
+* Deploy the evidence gate on Red Hat OpenShift with two claims
+  preregistered at startup
+* Prove that a measurement against an unregistered claim is rejected —
+  there is no evidence path at all
+* Try to move the goalposts and watch the gate refuse (409): criteria are
+  immutable once registered
+* See sticky falsification: later passes count but never erase a failure
+* Quarantine evidence from the wrong producer — and from an inadequate
+  source binding
+* Read the journal, where every decision is recorded with the bar that
+  was applied
+
+== Prerequisites
+
+* A provisioned Red Hat OpenShift cluster (via demo.redhat.com)
+* A web browser
+* Terminal access (provided in the right panel)
+
+== Time estimate
+
+This lab takes approximately 45–60 minutes to complete.
+
+== How it works
+
+```
+your harness ──POST /api/v1/measurements──▶ evidence gate
+                    │  (claim_id, value, producer, source_hash)
+                    ├─ 200 confirmed / falsified   (registered_threshold echoed)
+                    ├─ 403 quarantined             (producer mismatch, no binding)
+                    └─ 404 rejected                (claim was never preregistered)
+```
+
+Four rules, and the lab exercises each one live:
+
+. **No measurement without preregistration** — a claim with no registered
+  criteria has no evidence path at all.
+. **Criteria are immutable once registered** — re-registering fails; the
+  original bar stands, no retrospective goalpost moves.
+. **Falsification is sticky** — a failing measurement marks the claim
+  FALSIFIED and later passes are counted but never erase it; the re-roll
+  is the failure mode this exists to prevent.
+. **Evidence is bound to its producer** — a submission from the wrong
+  producer, or with too weak a source binding, is quarantined and visible.
+
+This lab is the showroom form of the
+https://github.com/jkershawrh/evidence-gate-quickstart[evidence-gate quickstart],
+whose claims are backed by a recorded evidence trail: a live discipline
+validation on 2026-12-19 that exercised all four rules over HTTP,
+including a refusal of the live harness's own too-short source hash.
+
+== What this lab does not claim
+
+* The gate cannot tell a real measurement from a fabricated one that
+  quotes the right producer and a long-enough hash. Source binding raises
+  the cost of fabrication; defeating it needs cryptographic provenance
+  (the https://github.com/jkershawrh/are-immutable-ledger[are-immutable-ledger]
+  project) — a different component, deliberately not pretended here.
+* The thresholds are yours. The gate enforces that the bar exists before
+  the measurement and never moves; it cannot tell whether 90% is the
+  *right* bar. That judgment is the human's, and preregistration is what
+  makes it reviewable.
+* Not a database: process-local state, journal file optional, no
+  multi-replica consensus.

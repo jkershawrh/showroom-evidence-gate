@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: evidence-gate-config
+data:
+  policy.yaml: |
+{{ .Values.gate.config | indent 4 }}

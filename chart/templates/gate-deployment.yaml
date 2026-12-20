@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: evidence-gate
+  labels:
+    app: evidence-gate
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: evidence-gate
+  template:
+    metadata:
+      labels:
+        app: evidence-gate
+    spec:
+      containers:
+        - name: gate
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            - name: EVIDENCE_LISTEN
+              value: "0.0.0.0:{{ .Values.service.port }}"
+          volumeMounts:
+            - name: config
+              mountPath: /etc/evidence-gate
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: evidence-gate-config

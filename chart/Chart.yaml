@@ -1,0 +1,10 @@
+apiVersion: v2
+name: evidence-gate
+description: >
+  A gate that enforces the order of operations for quantitative claims:
+  preregister the claim and its acceptance criteria, then judge
+  measurements against the registered bar, with sticky falsification
+  and producer-bound quarantine.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

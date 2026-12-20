@@ -1,0 +1,18 @@
+# Showroom deploy values: the gate with two preregistered claims
+# (latency-p95-under-500ms, accuracy-at-least-90) from the quickstart's
+# src/policy.yaml. No credentials: the evidence gate has no backend and
+# needs no Secret — the policy is preregistered at startup.
+
+gate:
+  config: |
+    claims:
+      - claim_id: latency-p95-under-500ms
+        description: p95 end-to-end latency of the demo path
+        threshold: 500      # milliseconds
+        direction: at_most
+        producer: benchmark-harness-v1
+      - claim_id: accuracy-at-least-90
+        description: classification accuracy on the held-out set
+        threshold: 90       # percent
+        direction: at_least
+        producer: eval-harness-v1

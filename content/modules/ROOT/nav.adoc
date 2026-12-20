@@ -1,0 +1,8 @@
+* xref:index.adoc[Welcome]
+* xref:01-accessing-cluster.adoc[1. Accessing the Cluster]
+* xref:02-module-01.adoc[2. Module 1]
+* xref:03-module-02.adoc[3. Module 2]
+* xref:04-module-03.adoc[4. Module 3]
+* xref:05-module-04.adoc[5. Module 4]
+* xref:06-module-05.adoc[6. Module 5]
+* xref:07-conclusion.adoc[7. Conclusion]
